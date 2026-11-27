@@ -1,0 +1,12 @@
+Modbus addresses (zero-based offsets)
+
+Area              Offset  PLC address  Signal        Meaning
+Coils (write)          0  %QX0.0       POreset       Simulation reset
+Coils (write)         12  %QX1.4       POdclose      Motor close door
+Coils (write)         13  %QX1.5       POdopen       Motor open door
+
+Discrete inputs      80  %IX10.0      PIs_dopened   Door fully open
+Discrete inputs      81  %IX10.1      PIs_dclosed   Door fully closed
+Discrete inputs      82  %IX10.2      PIm_ready     Motor ready
+Discrete inputs      83  %IX10.3      PIm_on        Motor running
+Discrete inputs      84  %IX10.4      PIm_error     Motor error

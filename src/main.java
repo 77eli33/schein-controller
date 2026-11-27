@@ -11,15 +11,11 @@ public class main {
 
     public static void main(String[] args) throws IOException, ModbusException, InterruptedException {
 
-        String host = "ea-pc111.ei.htwg-konstanz.de";
-        int port = 506;
+        ElevatorController ElevatorController = new ElevatorController();
 
-        ModbusClient MBTCPClient = new ModbusClient(host, port);
-        MBTCPClient.Connect();
+        ElevatorController.ConnectToElevator();
+        System.err.println("Connected Successfully");
 
-        MBTCPClient.WriteSingleCoil(0, true);
-        Thread.sleep(200);
-        MBTCPClient.WriteSingleCoil(0, false);
-        return;
+        ElevatorController.OpenDoors();
     }
 }
