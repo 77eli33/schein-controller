@@ -34,7 +34,7 @@ public final class ResetSimulation {
         }
         System.out.printf("Modbus TCP %s:%d, unit %d, zero-based coil offset %d%n",
                 options.host, options.port, options.unit, options.coil);
-        System.out.println("Coil 0 is a candidate for POreset (%QX0.0), not a verified lab mapping.");
+        System.out.println("Group E reset was tested at coil offset 0: POreset (%QX0.0).");
         try {
             if (options.offOnly) {
                 writeCoil(options, false, 1);
@@ -180,7 +180,7 @@ public final class ResetSimulation {
         System.out.println("  --host HOST       default ea-pc111.ei.htwg-konstanz.de");
         System.out.println("  --port PORT       default 506 (Group E)");
         System.out.println("  --unit ID         default 1 (not specified by the assignment)");
-        System.out.println("  --coil OFFSET     default 0 (zero-based; mapping unverified)");
+        System.out.println("  --coil OFFSET     default 0 (zero-based; Group E reset tested)");
         System.out.println("  --pulse-ms MS     default 300 (trial duration; not specified by assignment)");
         System.out.println("  --timeout-ms MS   default 2000 for connect/read operations");
         System.out.println("  --off-only        write OFF only, for releasing reset");

@@ -24,9 +24,9 @@ Defaults: `ea-pc111.ei.htwg-konstanz.de:506`, Unit ID `1`, zero-based coil
 offset `0`, pulse duration `300 ms`. Java 8 can run the compiled class;
 when compiling with JDK 8 itself, omit `--release 8`.
 
-The assignment identifies reset as `POreset AT %QX0.0`. **Coil offset 0 is
-an unverified direct-mapping assumption.** The Unit ID and pulse duration
-are trial defaults, not requirements from the assignment. If Modbux is
+The assignment identifies reset as `POreset AT %QX0.0`. **The user confirmed
+that the Java reset program works at coil offset 0.** The Unit ID and pulse
+duration are configurable trial defaults, not requirements from the assignment. If Modbux is
 successfully reading with a different Unit ID, use that ID here:
 
 ```sh
