@@ -1,0 +1,27 @@
+PLC     <->     Raspi      <->     Browser      :Component
+Elevator        ControlSys         HMI          :Role
+
+Modbus observations - Group E - 2026-11-27
+
+Connection: Modbus TCP, ea-pc111.ei.htwg-konstanz.de, port 506.
+Read area: Discrete Inputs (function code 02).
+
+Observed: Bits in the displayed address range 32-64 show a counter-like
+pattern at a higher polling rate, even without user interaction.
+Provisional interpretation: PIcycles (PLC cycles since start), which the
+assignment declares as a 32-bit UDINT at PLC address %ID1.
+
+Address bounds remain unverified: 32-64 inclusive spans 33 bits. If the
+first bit is at displayed address 32, a 32-bit value would occupy 32-63
+(64 would be the exclusive upper bound). Check the final bit and the
+tool's zero-/one-based address setting before using this mapping in code.
+Bit significance/order has not yet been verified.
+
+Door-related observations (same Discrete Inputs read area):
+Displayed address    Door closed    Door open
+81                   TRUE           FALSE
+82                   TRUE           FALSE
+
+Both bits were observed to change when opening and closing the door.
+Their exact signal identities and behavior during movement remain
+unverified; these are observed values, not confirmed sensor mappings.
