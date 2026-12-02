@@ -1,4 +1,4 @@
-PLC     <->     Raspi      <->     Browser      :Component
+PLC     <->     Raspi      <->     Rust app     :Component
 Elevator        ControlSys         HMI          :Role
 
 Modbus observations - Group E - 2026-11-27
@@ -20,7 +20,8 @@ Bit significance/order has not yet been verified.
 Updated mapping after successful Java reset and further user inspection:
 Area               Offset    PLC address    Signal             Status
 Coils              0         %QX0.0         POreset            Reset tested successfully
-Discrete Inputs    80        %IX10.0        PIs_dopened        Identified by user
+Coils              13        %QX1.5         POdopen            Tested: opening the door works
+Discrete Inputs    80        %IX10.0        PIs_dopened        Tested: ends the opening loop
 Discrete Inputs    81        %IX10.1        PIs_dclosed        Identified by user
 
 The original observation that 81 and 82 were both TRUE when closed and
@@ -37,10 +38,12 @@ Do not apply this formula unchanged to W/D addresses or other servers.
 Further inferred bit mappings (not yet tested individually):
 Area               Offset    PLC address    Signal
 Coils              12        %QX1.4         POdclose (motor close door)
-Coils              13        %QX1.5         POdopen (motor open door)
 Discrete Inputs    82        %IX10.2        PIm_ready
 Discrete Inputs    83        %IX10.3        PIm_on
 Discrete Inputs    84        %IX10.4        PIm_error
 
-Addresses above are zero-based offsets. Use the same Unit ID as the
-successful reset run; the assignment does not prescribe a Unit ID.
+Addresses above are zero-based offsets.
+
+Unit ID: 1. The code does not call setUnitIdentifier, so EasyModbus uses
+its default value 1 (checked with javap). Opening the door works with it.
+The assignment does not prescribe a Unit ID.

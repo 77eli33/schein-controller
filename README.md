@@ -1,17 +1,42 @@
 # Elevator control learning project
 
-We are developing the Java control program one small step at a time.
-The current source contains only imports, the class declaration, and
-initial configuration definitions. There is no runnable entry point yet.
+We are developing the Java control program for a simulated elevator door
+one small step at a time. It talks to the PLC simulation on ea-pc111 via
+Modbus/TCP. The HMI is a separate Rust project of the other team; both
+programs will talk to each other over HTTP.
 
-Our next step is to develop a simple reset function together.
+## Current state
 
-To check that the definitions compile with JDK 9 or newer:
+- `src/main.java`: entry point (class `main`). Connects to the PLC and
+  opens the door, then the program ends.
+- `src/ElevatorController.java`: Modbus functions `ConnectToElevator()`,
+  `ResetSimulation()` (not called yet) and `OpenDoors()`.
+- `lib/EasyModbusJava.jar`: Modbus library.
+
+Running the program needs access to the PLC (lab network or HTWG VPN).
+
+## Build and run
+
+Needs JDK 9 or newer (compiled with `--release 8`, so only Java 8
+language features and APIs are allowed).
 
 ```sh
-mkdir -p build/classes
-javac --release 8 -d build/classes src/ResetSimulation.java
+make build
+make run
 ```
 
-Ground rules are in [AGENTS.md](AGENTS.md). Connection details and observed
-Modbus mappings are in [notes/notes](notes/notes).
+Extra words after `make run` are passed to the program as arguments
+(not used yet).
+
+## Next step
+
+A2 in the plan: close the door (coil 12) and check it in the web
+visualisation. The full plan is in section 9 of
+[PROJEKT_KONTEXT.md](PROJEKT_KONTEXT.md).
+
+## More information
+
+- Ground rules: [AGENTS.md](AGENTS.md)
+- Task, team, API and plan: [PROJEKT_KONTEXT.md](PROJEKT_KONTEXT.md)
+- Connection details and Modbus mappings: [notes/notes](notes/notes),
+  [notes/modbus-addresses.txt](notes/modbus-addresses.txt)
