@@ -34,4 +34,14 @@ public class ElevatorController {
         System.err.println("exited loop");
         MBTCPClient.WriteSingleCoil(13, false);
     }
+
+    void CloseDoors() throws IOException, ModbusException, InterruptedException {
+        MBTCPClient.WriteSingleCoil(12, true);
+
+        while (!MBTCPClient.ReadDiscreteInputs(81, 1)[0]) {
+            System.err.println("entered loop");
+        }
+        System.err.println("exited loop");
+        MBTCPClient.WriteSingleCoil(12, false);
+    }
 }
