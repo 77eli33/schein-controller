@@ -31,22 +31,29 @@ schein/
 ├── Makefile
 ├── src/
 │   ├── main.java
-│   └── ElevatorController.java
+│   ├── ElevatorController.java
+│   ├── HttpApi.java
+│   ├── HmiClient.java
+│   └── SensorMonitor.java
 ├── lib/
 │   └── EasyModbusJava.jar
 ├── docs/
 ├── notes/
 └── tests/
+    └── FakeHmi.java
 ```
 
 | File / Directory | Description |
 |---|---|
 | `src/main.java` | Application entry point |
-| `src/ElevatorController.java` | Existing Modbus communication and basic door control |
+| `src/ElevatorController.java` | Modbus signals (package 1) and door control (package 2) |
+| `src/HttpApi.java` | HTTP server for commands and state requests from the HMI (package 3) |
+| `src/HmiClient.java` | HTTP client that sends sensor feedback to the HMI (package 4) |
+| `src/SensorMonitor.java` | Reads the sensors every 100 ms and reports changes (package 4) |
 | `lib/` | External Java libraries |
 | `docs/` | Original assignment and supporting documentation |
 | `notes/` | Modbus addresses and technical observations |
-| `tests/` | Reserved for testing |
+| `tests/FakeHmi.java` | Test helper that stands in for the HMI (not part of the control system) |
 | `Makefile` | Build and execution commands |
 | `ROADMAP.md` | Remaining development tasks |
 | `API.md` | HTTP communication specification |
@@ -56,34 +63,60 @@ schein/
 
 - JDK 9 or newer for the current build process.
 - Java 8-compatible source code and bytecode.
-- GNU Make.
+- GNU Make (Linux, macOS). On Windows the commands below are used instead.
 - Access to the HTWG laboratory network or VPN.
 
 The required EasyModbus library is already included in `lib/`. Maven and Gradle are not required.
 
 ## Build and Run
 
-Compile the application:
+The program takes a command as its first argument:
+
+| Command | Effect |
+|---|---|
+| `server [hmi-host]` | Normal operation: HTTP server on port 8080 and sensor feedback to the HMI on `hmi-host:8081` (default `localhost`). Runs until stopped with Ctrl+C. |
+| `status` (default) | Prints the five sensor values |
+| `open` | Opens the door |
+| `close` | Closes the door |
+| `reset` | Switches both door motors off and resets the simulation |
+
+### Linux and macOS
 
 ```bash
 make build
+make run server
+make run server 192.168.0.10
+make run status
 ```
 
-Connect to the simulation and open the door:
+### Windows (cmd or PowerShell)
+
+```bat
+mkdir build\classes
+javac --release 8 -cp lib\EasyModbusJava.jar -d build\classes src\*.java
+java -cp "build\classes;lib\EasyModbusJava.jar" main server
+```
+
+The three warnings about the obsolete release 8 are expected. In PowerShell, use `curl.exe` instead of `curl`.
+
+### Testing without the HMI
+
+Start the fake HMI, then the control system, then send commands:
+
+```bat
+mkdir build\test
+javac --release 8 -d build\test tests\FakeHmi.java
+java -cp build\test FakeHmi
+```
 
 ```bash
-make run
+curl -i http://localhost:8080/door/is_closed
+curl -i -X POST http://localhost:8080/door/open
+curl -i -X POST http://localhost:8080/door/close
+curl -i -X POST http://localhost:8080/reset
 ```
 
-Reset the simulation:
-
-```bash
-make run reset
-```
-
-Currently, any additional application argument triggers a simulation reset.
-
-The current entry point is intended for testing the existing functionality. It will need to be extended to run the complete control system continuously.
+The fake HMI prints every feedback message it receives and answers `204 No Content`.
 
 ## Elevator Simulation
 
@@ -116,7 +149,7 @@ The following addresses are zero-based Modbus offsets.
 | Motor running | Discrete input | 83 |
 | Motor error | Discrete input | 84 |
 
-Refer to `notes/` and the original assignment in `docs/` for additional information. Motor signal mappings still require practical verification.
+Refer to `notes/` and the original assignment in `docs/` for additional information. Addresses 0, 12, 13 and 80 to 82 are verified. Motor running (83) stayed false during door movements and motor ready (82) is false while the door is open; both probably refer to the elevator drive, not to the door motor. Motor error (84) has not been observed yet.
 
 ## HMI Communication
 
@@ -133,20 +166,13 @@ The complete interface specification is available in `API.md`.
 
 ## Development Status
 
-### Implemented
+All four work packages in `ROADMAP.md` are implemented and were tested on 04.12. against the real simulation via VPN, with curl and the fake HMI.
 
-- Modbus/TCP connection.
-- Simulation reset.
-- Basic door opening and closing methods.
-- Basic command-line execution.
+Open:
 
-### Planned
-
-- Independent sensor reading methods.
-- Dedicated door control logic.
-- HTTP server for commands and state retrieval.
-- HTTP client for sensor feedback.
-- Integration with the HMI.
+- Test with the real HMI, on two separate computers.
+- Stopping on a motor error is implemented but untested, because no motor error has occurred so far.
+- Deployment on the laboratory target (see below).
 
 ## Development
 

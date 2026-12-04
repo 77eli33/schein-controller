@@ -38,6 +38,11 @@ Q the output area, and X selects a single bit. For this byte-addressed
 layout, the number before the dot is the byte index; after it is the bit.
 Do not apply this formula unchanged to W/D addresses or other servers.
 
+Observation 04.12.: 83 (PIm_on) stayed false while the door was opening
+and closing. Together with 82 (PIm_ready false while the door is open),
+this suggests that the motor signals belong to the elevator drive, not to
+the door motor. Not confirmed.
+
 Further inferred bit mappings (read without errors, but not yet seen
 as true, so not confirmed):
 Area               Offset    PLC address    Signal

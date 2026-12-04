@@ -30,7 +30,7 @@ Use the existing `ElevatorController.java`, the address notes in `notes/` and th
 
 **Done when:** All required sensor values can be read independently and the simulation outputs can be controlled.
 
-Status 04.12.: Addresses 80, 81, 82 and coils 0, 12, 13 checked against the simulation. 83 (motor on) and 84 (motor error) can be read, but have not been seen as true yet.
+Status 04.12.: Addresses 80, 81, 82 and coils 0, 12, 13 checked against the simulation. 83 (motor on) stayed false during door movements and 82 (motor ready) is false while the door is open; both probably refer to the elevator drive, not to the door motor. 84 (motor error) has not been seen as true yet.
 
 ## 2. Control Logic
 
@@ -87,7 +87,7 @@ The HMI listens on port `8081` by default.
 
 **Done when:** The HMI automatically displays sensor changes without requesting each update individually.
 
-Status 04.12.: Implemented in `src/HmiClient.java` and `src/SensorMonitor.java`, started with `main server <hmi-host>` (default `localhost`). Tested against a fake simulation and the fake HMI in `tests/FakeHmi.java`, not yet against the real PLC or the real HMI:
+Status 04.12.: Implemented in `src/HmiClient.java` and `src/SensorMonitor.java`, started with `main server <hmi-host>` (default `localhost`). Tested against a fake simulation and on 04.12. against the real PLC, both with the fake HMI in `tests/FakeHmi.java`. Not yet tested with the real HMI:
 
 - At start, all five values are sent once. After that, a value is sent only when it changes.
 - Every 100 ms the five sensors are read with one Modbus request (`ReadAllSensors()`).
