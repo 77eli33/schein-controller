@@ -54,15 +54,23 @@ Status 04.12.: Tested via VPN with `main status`, `main reset`, `main open` and 
 
 **Goal:** Allow the HMI to send commands and retrieve sensor values.
 
-- [ ] Create an HTTP server listening on port `8080`.
-- [ ] Implement the POST command endpoints defined in `API.md`.
-- [ ] Execute control methods asynchronously so that HTTP requests do not block until a movement is completed.
-- [ ] Implement the GET endpoints for retrieving sensor values.
-- [ ] Return the HTTP status codes defined in `API.md`.
+- [x] Create an HTTP server listening on port `8080`.
+- [x] Implement the POST command endpoints defined in `API.md`.
+- [x] Execute control methods asynchronously so that HTTP requests do not block until a movement is completed.
+- [x] Implement the GET endpoints for retrieving sensor values.
+- [x] Return the HTTP status codes defined in `API.md`.
 
 The HTTP server should call the existing control methods rather than implementing its own control logic.
 
 **Done when:** All commands and sensor values can be accessed using curl or another HTTP client.
+
+Status 04.12.: Implemented in `src/HttpApi.java`, started with `main server`. Tested with curl against a small fake simulation (not yet against the real PLC):
+
+- The five GET paths return `200` and `{"value": ...}`.
+- `POST /door/open` and `/door/close` return `202` at once, the movement runs in its own thread. With a motor error they return `409`.
+- A command during a movement returns `202` and is ignored, as in the mock.
+- `POST /reset` always returns `202`. It stops a running movement first, then resets the simulation.
+- Unknown paths return `404`, other methods than GET and POST return `405`.
 
 ## 4. HTTP Client
 

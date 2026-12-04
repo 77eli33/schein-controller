@@ -22,6 +22,10 @@ public class ElevatorController {
     // Time between two sensor reads while the door is moving
     static final int POLL_INTERVAL_MS = 100;
 
+    // Set by a reset from the HMI to stop a running door movement.
+    // volatile: the movement runs in another thread and must see the change.
+    volatile boolean stopRequested = false;
+
     ModbusClient MBTCPClient = new ModbusClient(host, port);
 
     void ConnectToElevator() throws UnknownHostException, IOException {
@@ -31,9 +35,11 @@ public class ElevatorController {
     // ------------------------------------------------------------------
     // Package 1: read and write single signals.
     // Only the methods in this section use MBTCPClient directly.
+    // synchronized: several threads share one Modbus connection
+    // (HTTP requests and door movement), so only one may use it at a time.
     // ------------------------------------------------------------------
 
-    boolean ReadInput(int address) throws IOException, ModbusException {
+    synchronized boolean ReadInput(int address) throws IOException, ModbusException {
         // Reading function returns array of bool, access element 0
         return MBTCPClient.ReadDiscreteInputs(address, 1)[0];
     }
@@ -58,15 +64,15 @@ public class ElevatorController {
         return ReadInput(INPUT_MOTOR_ERROR);
     }
 
-    void SetOpenMotor(boolean on) throws IOException, ModbusException {
+    synchronized void SetOpenMotor(boolean on) throws IOException, ModbusException {
         MBTCPClient.WriteSingleCoil(COIL_OPEN_MOTOR, on);
     }
 
-    void SetCloseMotor(boolean on) throws IOException, ModbusException {
+    synchronized void SetCloseMotor(boolean on) throws IOException, ModbusException {
         MBTCPClient.WriteSingleCoil(COIL_CLOSE_MOTOR, on);
     }
 
-    void SetReset(boolean on) throws IOException, ModbusException {
+    synchronized void SetReset(boolean on) throws IOException, ModbusException {
         MBTCPClient.WriteSingleCoil(COIL_RESET, on);
     }
 
@@ -102,6 +108,11 @@ public class ElevatorController {
         SetOpenMotor(true);
 
         while (!IsDoorOpened()) {
+            if (stopRequested) {
+                SetOpenMotor(false);
+                System.out.println("open: stopped by reset");
+                return;
+            }
             if (IsMotorError()) {
                 SetOpenMotor(false);
                 System.err.println("open: motor error, door stopped");
@@ -129,6 +140,11 @@ public class ElevatorController {
         SetCloseMotor(true);
 
         while (!IsDoorClosed()) {
+            if (stopRequested) {
+                SetCloseMotor(false);
+                System.out.println("close: stopped by reset");
+                return;
+            }
             if (IsMotorError()) {
                 SetCloseMotor(false);
                 System.err.println("close: motor error, door stopped");

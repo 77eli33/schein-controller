@@ -11,11 +11,20 @@ public class main {
         controller.ConnectToElevator();
         System.out.println("Connected Successfully");
 
+        // server: start the HTTP server for the HMI (package 3)
         // Test commands to try the control without the HMI:
         // open, close, reset or status (status is the default)
         String command = "status";
         if (args.length > 0) {
             command = args[0];
+        }
+
+        if (command.equals("server")) {
+            PrintStatus(controller);
+            HttpApi api = new HttpApi(controller);
+            api.Start();
+            // main ends here, but the HTTP server keeps the program running
+            return;
         }
 
         if (command.equals("open")) {
@@ -26,7 +35,7 @@ public class main {
             controller.ResetSimulation();
         } else if (!command.equals("status")) {
             System.err.println("unknown command: " + command);
-            System.err.println("use: open, close, reset or status");
+            System.err.println("use: server, open, close, reset or status");
         }
 
         PrintStatus(controller);

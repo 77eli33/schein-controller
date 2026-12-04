@@ -72,6 +72,7 @@ als Argumente an das Programm weitergegeben.
 
 | Befehl | Wirkung |
 | --- | --- |
+| `server` | Startet den HTTP-Server für die HMI auf Port 8080 (Paket 3). Läuft, bis man Strg+C drückt |
 | `status` (auch ohne Argument) | Gibt die fünf Sensorwerte aus |
 | `open` | Öffnet die Tür bis zur Endlage |
 | `close` | Schließt die Tür bis zur Endlage |
@@ -125,8 +126,10 @@ funktioniert. Nach einem Reset ist die Tür geschlossen.
 
 Noch offen: Was löst `PIm_error` aus? Die Fehlerbehandlung ist geschrieben, aber ungetestet.
 
-Bekannte Lücke: Erreicht die Tür ihr Ziel nie (z. B. Reset im Browser während der Fahrt), wartet
-die Schleife endlos. Mit Paket 3 soll ein Reset eine laufende Fahrt abbrechen.
+Erreicht die Tür ihr Ziel nie (z. B. Reset im Browser während der Fahrt), wartet die Schleife,
+bis ein Reset über HTTP kommt: `POST /reset` setzt `stopRequested`, die Schleife hört auf, danach
+folgt der eigentliche Reset. Bei den Testbefehlen (`main open`) gibt es diesen Abbruch nicht, dort
+hilft Strg+C.
 
 ## 6. API
 
@@ -158,11 +161,13 @@ Hinweis zur Abgabe: In der `API.md` steht „409 … motor error“ in der Basis
 darf die Basisschicht nichts vom Aufzug wissen. Besser dort: „409 = Befehl im aktuellen Zustand
 nicht ausführbar“ und den Motorfehler erst in der Anwendungsschicht nennen.
 
-Beispiele zum Testen ohne HMI (ab Paket 3):
+Beispiele zum Testen ohne HMI (Programm mit `main server` gestartet, zweites cmd-Fenster; `curl`
+ist in Windows 10 und 11 eingebaut, `-i` zeigt den Statuscode):
 
 ```
-curl http://localhost:8080/door/is_opened
-curl -X POST http://localhost:8080/door/open
+curl -i http://localhost:8080/door/is_opened
+curl -i -X POST http://localhost:8080/door/open
+curl -i -X POST http://localhost:8080/reset
 ```
 
 ## 7. Technische Hinweise und Risiken
@@ -185,17 +190,22 @@ curl -X POST http://localhost:8080/door/open
     `IsMotorOn`, `IsMotorError`, `SetOpenMotor`, `SetCloseMotor`, `SetReset`. Nur diese
     benutzen den `ModbusClient` direkt.
   - Paket 2: `OpenDoors`, `CloseDoors`, `ResetSimulation` (siehe Abschnitt 5).
-- `src/main.java` (Klasse `main`): verbindet sich, führt den Befehl aus dem Argument aus und gibt
-  danach die fünf Sensorwerte aus.
-- Getestet am 04.12. über VPN: `status`, `reset`, `open`, `close`.
+- `src/HttpApi.java` (Paket 3): HTTP-Server auf Port 8080 nach `API.md`. Nimmt Anfragen an und
+  ruft nur Methoden von `ElevatorController` auf. Türbewegungen laufen in einem eigenen Thread,
+  damit die Antwort `202` sofort kommt. Ein Befehl während einer Fahrt wird angenommen, aber
+  ignoriert. `POST /reset` bricht eine laufende Fahrt ab.
+- `src/main.java` (Klasse `main`): verbindet sich, startet mit `server` den HTTP-Server oder führt
+  einen Testbefehl aus und gibt danach die fünf Sensorwerte aus.
+- Getestet am 04.12. über VPN: `status`, `reset`, `open`, `close`. Paket 3 ist mit curl gegen eine
+  nachgebaute Simulation getestet, noch nicht an der echten SPS.
 - Weitere Dateien: `AGENTS.md`, `ROADMAP.md`, `README.md`, `Makefile`, `.gitignore`, `.vscode/`,
   `docs/`, `lib/`, `notes/`, dieses Dokument.
 
 ## 9. Wie es weitergeht
 
-Arbeitsplan: `ROADMAP.md`. Paket 1 und 2 sind fertig, als Nächstes:
+Arbeitsplan: `ROADMAP.md`. Paket 1 und 2 sind fertig und getestet. Paket 3 ist geschrieben und
+muss noch an der echten SPS getestet werden. Danach:
 
-- **Paket 3:** HTTP-Server auf Port 8080 (Befehle und `GET`-Pfade, Befehle laufen im Hintergrund)
 - **Paket 4:** HTTP-Client, meldet Änderungen an die HMI, HMI-Adresse als Startargument
 - **Zum Schluss:** gemeinsamer Test mit der HMI auf zwei Rechnern, Abgabe
 
