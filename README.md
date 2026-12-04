@@ -57,6 +57,9 @@ schein/
 | `Makefile` | Build and execution commands |
 | `ROADMAP.md` | Remaining development tasks |
 | `API.md` | HTTP communication specification |
+| `PROJEKT_KONTEXT.md` | Decisions, status and open questions of the control team (German) |
+| `CODE_ERKLAERT.md` | Guide through the code for the control team (German) |
+| `manifest.txt` | Main class and class path for the runnable JAR |
 | `AGENTS.md` | Instructions for AI coding agents |
 
 ## Requirements
@@ -98,6 +101,19 @@ java -cp "build\classes;lib\EasyModbusJava.jar" main server
 ```
 
 The three warnings about the obsolete release 8 are expected. In PowerShell, use `curl.exe` instead of `curl`.
+
+### Runnable JAR (for the laboratory computer ea-pc165)
+
+Linux and macOS: `make jar`. Windows:
+
+```bat
+mkdir build\deploy\lib
+copy lib\EasyModbusJava.jar build\deploy\lib\
+jar cfm build\deploy\aufzug.jar manifest.txt -C build\classes .
+java -jar build\deploy\aufzug.jar status
+```
+
+Copy the whole folder `build/deploy` (the JAR and its `lib` folder) to the target computer and start it there with `java -jar aufzug.jar server <hmi-host>`. Java 8 or newer is required.
 
 ### Testing without the HMI
 

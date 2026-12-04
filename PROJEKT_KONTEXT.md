@@ -86,6 +86,14 @@ als Argumente an das Programm weitergegeben.
 Kompiliert wird mit `--release 8`, also nur Sprachmittel und APIs von Java 8. Auf dem Laptop ist
 Java 21 (Temurin) installiert.
 
+**JAR für den Laborrechner ea-pc165** (erlaubte Alternative zum Raspberry Pi): Befehle in
+`CODE_ERKLAERT.md`, Abschnitt 8, unter Linux/Mac `make jar`. Ergebnis ist der Ordner
+`build/deploy` mit `aufzug.jar` und `lib/`. Diesen ganzen Ordner auf den Zielrechner kopieren und
+dort `java -jar aufzug.jar server <HMI-Rechner>` starten. Wie man auf ea-pc165 kommt, ist noch
+offen.
+
+**Code verstehen:** `CODE_ERKLAERT.md` führt durch alle Dateien.
+
 ## 4. Verbindung und Modbus-Zuordnung (Gruppe E)
 
 - Host `ea-pc111.ei.htwg-konstanz.de`, **Port 506**, Unit ID **1** (EasyModbus-Standard, im Code
