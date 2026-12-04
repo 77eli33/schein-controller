@@ -16,6 +16,12 @@ public class main {
         ElevatorController.ConnectToElevator();
         System.err.println("Connected Successfully");
 
+        if (args.length > 0) {
+            ElevatorController.ResetSimulation();
+            System.err.println("reset sim");
+            return;
+        }
+
         ElevatorController.OpenDoors();
     }
 }

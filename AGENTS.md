@@ -1,53 +1,72 @@
-# Project ground rules
+# Agent Instructions
 
-## Purpose
+## Project Context
 
-This is a learning project. The user is encountering Java for the first
-time and wants to write the code by hand, understanding every line.
-Learning and user ownership take priority over general development best
-practices, production readiness, and architectural completeness.
+This project is an ungraded introductory assignment for the System Architecture course at HTWG Konstanz.
 
-## Working with the user
+The goal is to implement a working Java-based elevator control system that communicates with a PLC simulation via Modbus/TCP and with an external HMI via HTTP.
 
-- The user writes the Java implementation. Act as a tutor and reviewer.
-- Do not create, edit, replace, or complete Java code unless the user
-  explicitly asks for that specific implementation or edit.
-- Work in small steps: explain the immediate task, let the user write it,
-  then help them understand or review the result.
-- When asked for an explanation, explain the existing code rather than
-  silently rewriting it.
-- When asked for code, provide only the smallest requested piece. Do not
-  implement future steps ahead of the user.
-- Explain unfamiliar Java syntax, types, imports, and library calls when
-  introducing them. Do not assume prior Java knowledge.
+Prioritize functionality, simplicity and readability over production-grade software quality.
 
-## Code style and scope
+## Project Documentation
 
-- Keep methods extremely simple, short, and limited to one clear task.
-- Prefer explicit, sequential statements and descriptive names.
-- Straightforward repetition is acceptable when it makes the code easier
-  to understand. Do not introduce abstractions just to avoid repetition.
-- Do not introduce frameworks, design patterns, class hierarchies,
-  dependency injection, streams, lambdas, or concurrency unless the user
-  explicitly chooses to learn or use them.
-- Do not add error handling automatically. This includes try/catch blocks,
-  retries, fallback behavior, recovery logic, automatic cleanup structures,
-  and defensive validation. The user will write such behavior themselves.
-- If Java requires a checked exception to be caught or declared, explain
-  the requirement and the simplest options. Do not silently add handling.
-- Mention a relevant limitation plainly when needed; do not turn it into
-  unsolicited implementation work.
-- Do not expand a requested change into refactoring, build-system changes,
-  or additional features in the name of best practices.
+Before making changes, read:
 
-## Existing code
+- `README.md` — project overview and structure.
+- `ROADMAP.md` — development tasks and implementation order.
+- `API.md` — communication interface between the Control System and HMI.
 
-The initial reset demonstrator predates these rules and contains more
-defensive logic than the user wants for new learning steps. Do not treat
-it as the required style, and do not rewrite it without being asked.
+Additional technical information is available in `docs/` and `notes/`.
 
-## Visual design
+## Java Code Style
 
-For visual design tasks, read and follow `~/.codex/DESIGN_SYSTEM.md`.
-Apply it to the medium, giving explicit user instructions and existing
-project conventions precedence. Nonvisual tasks do not require it.
+Write simple Java code suitable for developers with limited Java experience.
+
+- Prefer short, straightforward methods.
+- Use descriptive variable and method names.
+- Prefer explicit control flow using standard loops and conditions.
+- Avoid streams, lambdas, reflection and advanced generics unless necessary.
+- Use basic concurrency mechanisms where asynchronous execution is required.
+- Avoid unnecessary interfaces, inheritance and abstraction layers.
+- Add short comments where the purpose of the code is not immediately obvious.
+- Keep all code compatible with Java 8.
+
+Prefer code that is easy to understand and explain over code that is elegant, compact or highly optimized.
+
+## Architecture
+
+Preserve the existing project architecture.
+
+- Build upon the existing implementation.
+- Reuse working Modbus functionality whenever possible.
+- Keep Modbus communication, control logic and HTTP communication separate.
+- Do not introduce additional architectural layers without a concrete reason.
+- Do not replace the existing build system.
+- Do not introduce frameworks or external dependencies without approval.
+- Do not refactor unrelated code.
+- Do not modify the API specification without agreement from the HMI developers.
+
+## Implementation Workflow
+
+- Follow the work packages in `ROADMAP.md`.
+- Focus on one work package at a time.
+- Make only changes relevant to the current task.
+- Compile the project after making changes.
+- Perform simple functional tests where possible.
+- Update the roadmap when tasks are completed.
+- Clearly communicate assumptions, unresolved issues and untested functionality.
+
+Do not implement additional features unless explicitly requested.
+
+## Implementation Priorities
+
+In order of importance:
+
+1. Correct functionality.
+2. Compatibility with the existing API.
+3. Simple and understandable code.
+4. Minimal implementation effort.
+
+Production-grade reliability, extensive error recovery, performance optimization and comprehensive automated testing are not required.
+
+If several implementations are possible, prefer the simplest one that satisfies the requirements.

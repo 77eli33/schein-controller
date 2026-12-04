@@ -1,42 +1,165 @@
-# Elevator control learning project
+# Elevator Control System
 
-We are developing the Java control program for a simulated elevator door
-one small step at a time. It talks to the PLC simulation on ea-pc111 via
-Modbus/TCP. The HMI is a separate Rust project of the other team; both
-programs will talk to each other over HTTP.
+Java-based elevator control system developed as part of the introductory System Architecture assignment at HTWG Konstanz.
 
-## Current state
+The control system communicates with a PLC-based elevator simulation via Modbus/TCP and provides an HTTP interface for an external Human Machine Interface (HMI).
 
-- `src/main.java`: entry point (class `main`). Connects to the PLC and
-  opens the door, then the program ends.
-- `src/ElevatorController.java`: Modbus functions `ConnectToElevator()`,
-  `ResetSimulation()` (not called yet) and `OpenDoors()`.
-- `lib/EasyModbusJava.jar`: Modbus library.
+## System Architecture
 
-Running the program needs access to the PLC (lab network or HTWG VPN).
+```text
+HMI (Rust)
+    |
+    | HTTP / JSON
+    |
+Control System (Java)
+    |
+    | Modbus/TCP
+    |
+Elevator Simulation (PLC)
+```
 
-## Build and run
+The Java application is responsible for controlling the simulation, processing commands from the HMI and providing sensor feedback.
 
-Needs JDK 9 or newer (compiled with `--release 8`, so only Java 8
-language features and APIs are allowed).
+## Project Structure
 
-```sh
+```text
+schein/
+├── README.md
+├── ROADMAP.md
+├── AGENTS.md
+├── API.md
+├── Makefile
+├── src/
+│   ├── main.java
+│   └── ElevatorController.java
+├── lib/
+│   └── EasyModbusJava.jar
+├── docs/
+├── notes/
+└── tests/
+```
+
+| File / Directory | Description |
+|---|---|
+| `src/main.java` | Application entry point |
+| `src/ElevatorController.java` | Existing Modbus communication and basic door control |
+| `lib/` | External Java libraries |
+| `docs/` | Original assignment and supporting documentation |
+| `notes/` | Modbus addresses and technical observations |
+| `tests/` | Reserved for testing |
+| `Makefile` | Build and execution commands |
+| `ROADMAP.md` | Remaining development tasks |
+| `API.md` | HTTP communication specification |
+| `AGENTS.md` | Instructions for AI coding agents |
+
+## Requirements
+
+- JDK 9 or newer for the current build process.
+- Java 8-compatible source code and bytecode.
+- GNU Make.
+- Access to the HTWG laboratory network or VPN.
+
+The required EasyModbus library is already included in `lib/`. Maven and Gradle are not required.
+
+## Build and Run
+
+Compile the application:
+
+```bash
 make build
+```
+
+Connect to the simulation and open the door:
+
+```bash
 make run
 ```
 
-Extra words after `make run` are passed to the program as arguments
-(not used yet).
+Reset the simulation:
 
-## Next step
+```bash
+make run reset
+```
 
-A2 in the plan: close the door (coil 12) and check it in the web
-visualisation. The full plan is in section 9 of
-[PROJEKT_KONTEXT.md](PROJEKT_KONTEXT.md).
+Currently, any additional application argument triggers a simulation reset.
 
-## More information
+The current entry point is intended for testing the existing functionality. It will need to be extended to run the complete control system continuously.
 
-- Ground rules: [AGENTS.md](AGENTS.md)
-- Task, team, API and plan: [PROJEKT_KONTEXT.md](PROJEKT_KONTEXT.md)
-- Connection details and Modbus mappings: [notes/notes](notes/notes),
-  [notes/modbus-addresses.txt](notes/modbus-addresses.txt)
+## Elevator Simulation
+
+The project uses the simulation assigned to Group E.
+
+| Parameter | Value |
+|---|---|
+| Host | `ea-pc111.ei.htwg-konstanz.de` |
+| Modbus port | `506` |
+| Protocol | Modbus/TCP |
+| Target refresh interval | Approximately 100 ms |
+
+Web interfaces:
+
+- [Simulation visualization](http://ea-pc111.ei.htwg-konstanz.de:8080/aufzugesimu.htm)
+- [Control visualization](http://ea-pc111.ei.htwg-konstanz.de:8080/aufzugectrl.htm)
+
+### Modbus Addresses
+
+The following addresses are zero-based Modbus offsets.
+
+| Signal | Type | Address |
+|---|---|---:|
+| Simulation reset | Coil | 0 |
+| Close door | Coil | 12 |
+| Open door | Coil | 13 |
+| Door opened | Discrete input | 80 |
+| Door closed | Discrete input | 81 |
+| Motor ready | Discrete input | 82 |
+| Motor running | Discrete input | 83 |
+| Motor error | Discrete input | 84 |
+
+Refer to `notes/` and the original assignment in `docs/` for additional information. Motor signal mappings still require practical verification.
+
+## HMI Communication
+
+The Control System and HMI communicate bidirectionally via HTTP and JSON.
+
+| Component | Default port |
+|---|---:|
+| Control System | 8080 |
+| HMI | 8081 |
+
+The Control System receives commands and state requests through its HTTP server. It sends sensor feedback to the HMI through its HTTP client.
+
+The complete interface specification is available in `API.md`.
+
+## Development Status
+
+### Implemented
+
+- Modbus/TCP connection.
+- Simulation reset.
+- Basic door opening and closing methods.
+- Basic command-line execution.
+
+### Planned
+
+- Independent sensor reading methods.
+- Dedicated door control logic.
+- HTTP server for commands and state retrieval.
+- HTTP client for sensor feedback.
+- Integration with the HMI.
+
+## Development
+
+Follow the work packages in `ROADMAP.md` in the specified order.
+
+Preserve the existing functionality and keep new implementations simple. This is an ungraded introductory assignment, and production-grade software quality is not required.
+
+When using an AI coding agent, follow the instructions in `AGENTS.md`.
+
+## Deployment
+
+The intended deployment environment is the Raspberry Pi in the automation laboratory using JamaicaVM.
+
+The assignment also describes an alternative deployment using a Java 8 JAR on `ea-pc165`.
+
+Development and initial functional testing can be performed locally before deploying the complete application.
