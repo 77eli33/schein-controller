@@ -20,9 +20,12 @@ Bit significance/order has not yet been verified.
 Updated mapping after successful Java reset and further user inspection:
 Area               Offset    PLC address    Signal             Status
 Coils              0         %QX0.0         POreset            Reset tested successfully
+Coils              12        %QX1.4         POdclose           Tested 04.12.: closing the door works
 Coils              13        %QX1.5         POdopen            Tested: opening the door works
 Discrete Inputs    80        %IX10.0        PIs_dopened        Tested: ends the opening loop
-Discrete Inputs    81        %IX10.1        PIs_dclosed        Identified by user
+Discrete Inputs    81        %IX10.1        PIs_dclosed        Tested 04.12.: ends the closing loop
+Discrete Inputs    82        %IX10.2        PIm_ready          Read 04.12.: true while the door is
+                                                               closed, false while it is open
 
 The original observation that 81 and 82 were both TRUE when closed and
 FALSE when open is retained here as an observation only. It does not
@@ -35,10 +38,9 @@ Q the output area, and X selects a single bit. For this byte-addressed
 layout, the number before the dot is the byte index; after it is the bit.
 Do not apply this formula unchanged to W/D addresses or other servers.
 
-Further inferred bit mappings (not yet tested individually):
+Further inferred bit mappings (read without errors, but not yet seen
+as true, so not confirmed):
 Area               Offset    PLC address    Signal
-Coils              12        %QX1.4         POdclose (motor close door)
-Discrete Inputs    82        %IX10.2        PIm_ready
 Discrete Inputs    83        %IX10.3        PIm_on
 Discrete Inputs    84        %IX10.4        PIm_error
 

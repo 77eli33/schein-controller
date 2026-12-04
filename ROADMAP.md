@@ -21,30 +21,34 @@ The existing code provides the foundation for the following work packages.
 
 **Goal:** Provide methods for reading and writing individual simulation signals.
 
-- [ ] Implement methods for reading both door sensors.
-- [ ] Implement methods for reading the three motor status signals.
-- [ ] Reuse the existing methods for writing Modbus coils.
+- [x] Implement methods for reading both door sensors.
+- [x] Implement methods for reading the three motor status signals.
+- [x] Reuse the existing methods for writing Modbus coils.
 - [ ] Verify the signal addresses against the simulation.
 
 Use the existing `ElevatorController.java`, the address notes in `notes/` and the assignment in `docs/`.
 
 **Done when:** All required sensor values can be read independently and the simulation outputs can be controlled.
 
+Status 04.12.: Addresses 80, 81, 82 and coils 0, 12, 13 checked against the simulation. 83 (motor on) and 84 (motor error) can be read, but have not been seen as true yet.
+
 ## 2. Control Logic
 
 **Goal:** Provide simple methods for controlling the elevator door.
 
-- [ ] Implement a method for opening the door.
-- [ ] Implement a method for closing the door.
-- [ ] Reuse the existing simulation reset functionality.
-- [ ] Activate the corresponding motor output until the target door sensor is active.
-- [ ] Use a sensor polling interval of approximately 100 ms.
-- [ ] Stop the movement when a motor error occurs.
-- [ ] Prevent simultaneous opening and closing.
+- [x] Implement a method for opening the door.
+- [x] Implement a method for closing the door.
+- [x] Reuse the existing simulation reset functionality.
+- [x] Activate the corresponding motor output until the target door sensor is active.
+- [x] Use a sensor polling interval of approximately 100 ms.
+- [x] Stop the movement when a motor error occurs.
+- [x] Prevent simultaneous opening and closing.
 
 Reuse the existing door control methods where possible. Keep the control logic separate from the underlying Modbus communication.
 
 **Done when:** Opening, closing and resetting work independently of the HMI.
+
+Status 04.12.: Tested via VPN with `main status`, `main reset`, `main open` and `main close`. Not tested yet: stopping on a motor error, because no motor error has occurred so far.
 
 ## 3. HTTP Server
 

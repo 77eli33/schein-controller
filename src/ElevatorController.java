@@ -9,39 +9,135 @@ public class ElevatorController {
     String host = "ea-pc111.ei.htwg-konstanz.de";
     int port = 506;
 
+    // Modbus addresses (zero-based offsets, see notes/notes)
+    static final int COIL_RESET = 0; // POreset %QX0.0
+    static final int COIL_CLOSE_MOTOR = 12; // POdclose %QX1.4
+    static final int COIL_OPEN_MOTOR = 13; // POdopen %QX1.5
+    static final int INPUT_DOOR_OPENED = 80; // PIs_dopened %IX10.0
+    static final int INPUT_DOOR_CLOSED = 81; // PIs_dclosed %IX10.1
+    static final int INPUT_MOTOR_READY = 82; // PIm_ready %IX10.2
+    static final int INPUT_MOTOR_ON = 83; // PIm_on %IX10.3
+    static final int INPUT_MOTOR_ERROR = 84; // PIm_error %IX10.4
+
+    // Time between two sensor reads while the door is moving
+    static final int POLL_INTERVAL_MS = 100;
+
     ModbusClient MBTCPClient = new ModbusClient(host, port);
 
     void ConnectToElevator() throws UnknownHostException, IOException {
         MBTCPClient.Connect();
-
     }
 
+    // ------------------------------------------------------------------
+    // Package 1: read and write single signals.
+    // Only the methods in this section use MBTCPClient directly.
+    // ------------------------------------------------------------------
+
+    boolean ReadInput(int address) throws IOException, ModbusException {
+        // Reading function returns array of bool, access element 0
+        return MBTCPClient.ReadDiscreteInputs(address, 1)[0];
+    }
+
+    boolean IsDoorOpened() throws IOException, ModbusException {
+        return ReadInput(INPUT_DOOR_OPENED);
+    }
+
+    boolean IsDoorClosed() throws IOException, ModbusException {
+        return ReadInput(INPUT_DOOR_CLOSED);
+    }
+
+    boolean IsMotorReady() throws IOException, ModbusException {
+        return ReadInput(INPUT_MOTOR_READY);
+    }
+
+    boolean IsMotorOn() throws IOException, ModbusException {
+        return ReadInput(INPUT_MOTOR_ON);
+    }
+
+    boolean IsMotorError() throws IOException, ModbusException {
+        return ReadInput(INPUT_MOTOR_ERROR);
+    }
+
+    void SetOpenMotor(boolean on) throws IOException, ModbusException {
+        MBTCPClient.WriteSingleCoil(COIL_OPEN_MOTOR, on);
+    }
+
+    void SetCloseMotor(boolean on) throws IOException, ModbusException {
+        MBTCPClient.WriteSingleCoil(COIL_CLOSE_MOTOR, on);
+    }
+
+    void SetReset(boolean on) throws IOException, ModbusException {
+        MBTCPClient.WriteSingleCoil(COIL_RESET, on);
+    }
+
+    // ------------------------------------------------------------------
+    // Package 2: door control.
+    // These methods only use the signal methods above.
+    // ------------------------------------------------------------------
+
     void ResetSimulation() throws IOException, ModbusException, InterruptedException {
-        MBTCPClient.WriteSingleCoil(0, true);
+        // Our motor outputs keep their last value, so switch both off.
+        // Otherwise the door could start moving again after the reset.
+        SetOpenMotor(false);
+        SetCloseMotor(false);
+
+        SetReset(true);
         Thread.sleep(200);
-        MBTCPClient.WriteSingleCoil(0, false);
-        return;
+        SetReset(false);
+        System.out.println("reset: done");
     }
 
     void OpenDoors() throws IOException, ModbusException, InterruptedException {
-
-        MBTCPClient.WriteSingleCoil(13, true);
-
-        // Reading function returns array of bool, access element 0
-        while (!MBTCPClient.ReadDiscreteInputs(80, 1)[0]) {
-            System.err.println("entered loop");
+        if (IsMotorError()) {
+            System.err.println("open: motor error, send reset first");
+            return;
         }
-        System.err.println("exited loop");
-        MBTCPClient.WriteSingleCoil(13, false);
+        if (IsDoorOpened()) {
+            System.out.println("open: door is already open");
+            return;
+        }
+
+        // Never run both motors at the same time
+        SetCloseMotor(false);
+        SetOpenMotor(true);
+
+        while (!IsDoorOpened()) {
+            if (IsMotorError()) {
+                SetOpenMotor(false);
+                System.err.println("open: motor error, door stopped");
+                return;
+            }
+            Thread.sleep(POLL_INTERVAL_MS);
+        }
+
+        SetOpenMotor(false);
+        System.out.println("open: door is open");
     }
 
     void CloseDoors() throws IOException, ModbusException, InterruptedException {
-        MBTCPClient.WriteSingleCoil(12, true);
-
-        while (!MBTCPClient.ReadDiscreteInputs(81, 1)[0]) {
-            System.err.println("entered loop");
+        if (IsMotorError()) {
+            System.err.println("close: motor error, send reset first");
+            return;
         }
-        System.err.println("exited loop");
-        MBTCPClient.WriteSingleCoil(12, false);
+        if (IsDoorClosed()) {
+            System.out.println("close: door is already closed");
+            return;
+        }
+
+        // Never run both motors at the same time
+        SetOpenMotor(false);
+        SetCloseMotor(true);
+
+        while (!IsDoorClosed()) {
+            if (IsMotorError()) {
+                SetCloseMotor(false);
+                System.err.println("close: motor error, door stopped");
+                return;
+            }
+            Thread.sleep(POLL_INTERVAL_MS);
+        }
+
+        SetCloseMotor(false);
+        System.out.println("close: door is closed");
     }
 }
