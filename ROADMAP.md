@@ -64,7 +64,7 @@ The HTTP server should call the existing control methods rather than implementin
 
 **Done when:** All commands and sensor values can be accessed using curl or another HTTP client.
 
-Status 04.12.: Implemented in `src/HttpApi.java`, started with `main server`. Tested with curl against a small fake simulation (not yet against the real PLC):
+Status 04.12.: Implemented in `src/HttpApi.java`, started with `main server`. Tested with curl against a small fake simulation and on 04.12. against the real PLC:
 
 - The five GET paths return `200` and `{"value": ...}`.
 - `POST /door/open` and `/door/close` return `202` at once, the movement runs in its own thread. With a motor error they return `409`.
@@ -76,16 +76,22 @@ Status 04.12.: Implemented in `src/HttpApi.java`, started with `main server`. Te
 
 **Goal:** Send sensor feedback to the HMI.
 
-- [ ] Create a simple HTTP client.
-- [ ] Implement a reusable method for sending boolean feedback as defined in `API.md`.
-- [ ] Detect changes in door and motor sensor values.
-- [ ] Send feedback whenever a sensor value changes.
-- [ ] Make the remote HMI address configurable.
-- [ ] Ensure that failed HTTP requests do not stop the control system.
+- [x] Create a simple HTTP client.
+- [x] Implement a reusable method for sending boolean feedback as defined in `API.md`.
+- [x] Detect changes in door and motor sensor values.
+- [x] Send feedback whenever a sensor value changes.
+- [x] Make the remote HMI address configurable.
+- [x] Ensure that failed HTTP requests do not stop the control system.
 
 The HMI listens on port `8081` by default.
 
 **Done when:** The HMI automatically displays sensor changes without requesting each update individually.
+
+Status 04.12.: Implemented in `src/HmiClient.java` and `src/SensorMonitor.java`, started with `main server <hmi-host>` (default `localhost`). Tested against a fake simulation and the fake HMI in `tests/FakeHmi.java`, not yet against the real PLC or the real HMI:
+
+- At start, all five values are sent once. After that, a value is sent only when it changes.
+- Every 100 ms the five sensors are read with one Modbus request (`ReadAllSensors()`).
+- A failed message is printed and not repeated. The control program keeps running.
 
 ## Final Integration
 

@@ -64,6 +64,12 @@ public class ElevatorController {
         return ReadInput(INPUT_MOTOR_ERROR);
     }
 
+    // Reads all five sensors (80 to 84) with one Modbus request.
+    // Order: door opened, door closed, motor ready, motor on, motor error
+    synchronized boolean[] ReadAllSensors() throws IOException, ModbusException {
+        return MBTCPClient.ReadDiscreteInputs(INPUT_DOOR_OPENED, 5);
+    }
+
     synchronized void SetOpenMotor(boolean on) throws IOException, ModbusException {
         MBTCPClient.WriteSingleCoil(COIL_OPEN_MOTOR, on);
     }

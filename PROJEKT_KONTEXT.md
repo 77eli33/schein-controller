@@ -72,7 +72,7 @@ als Argumente an das Programm weitergegeben.
 
 | Befehl | Wirkung |
 | --- | --- |
-| `server` | Startet den HTTP-Server für die HMI auf Port 8080 (Paket 3). Läuft, bis man Strg+C drückt |
+| `server [hmi-rechner]` | Normalbetrieb: HTTP-Server auf Port 8080 (Paket 3) und Meldungen an die HMI auf `hmi-rechner`:8081 (Paket 4), Standard `localhost`. Läuft, bis man Strg+C drückt |
 | `status` (auch ohne Argument) | Gibt die fünf Sensorwerte aus |
 | `open` | Öffnet die Tür bis zur Endlage |
 | `close` | Schließt die Tür bis zur Endlage |
@@ -161,6 +161,16 @@ Hinweis zur Abgabe: In der `API.md` steht „409 … motor error“ in der Basis
 darf die Basisschicht nichts vom Aufzug wissen. Besser dort: „409 = Befehl im aktuellen Zustand
 nicht ausführbar“ und den Motorfehler erst in der Anwendungsschicht nennen.
 
+**Test-HMI:** `tests/FakeHmi.java` ersetzt beim Testen die echte HMI. Sie lauscht auf Port 8081,
+gibt jede Meldung aus und antwortet `204`. Sie gehört nicht zum Control-Programm. Bauen und starten
+(Windows):
+
+```
+mkdir build\test
+javac --release 8 -d build\test tests\FakeHmi.java
+java -cp build\test FakeHmi
+```
+
 Beispiele zum Testen ohne HMI (Programm mit `main server` gestartet, zweites cmd-Fenster; `curl`
 ist in Windows 10 und 11 eingebaut, `-i` zeigt den Statuscode):
 
@@ -194,19 +204,24 @@ curl -i -X POST http://localhost:8080/reset
   ruft nur Methoden von `ElevatorController` auf. Türbewegungen laufen in einem eigenen Thread,
   damit die Antwort `202` sofort kommt. Ein Befehl während einer Fahrt wird angenommen, aber
   ignoriert. `POST /reset` bricht eine laufende Fahrt ab.
-- `src/main.java` (Klasse `main`): verbindet sich, startet mit `server` den HTTP-Server oder führt
-  einen Testbefehl aus und gibt danach die fünf Sensorwerte aus.
-- Getestet am 04.12. über VPN: `status`, `reset`, `open`, `close`. Paket 3 ist mit curl gegen eine
-  nachgebaute Simulation getestet, noch nicht an der echten SPS.
+- `src/HmiClient.java` (Paket 4): schickt einen Wert per `POST` mit `{"value": …}` an die HMI
+  (Port 8081). Wartet höchstens 1 s. Ein Fehler wird nur ausgegeben, kein erneutes Senden.
+- `src/SensorMonitor.java` (Paket 4): liest alle 100 ms die fünf Sensoren mit einer
+  Modbus-Anfrage und schickt jeden geänderten Wert an die HMI. Beim Start einmal alle fünf.
+- `src/main.java` (Klasse `main`): verbindet sich. Mit `server [hmi-rechner]` startet es den
+  HTTP-Server und die Meldungen an die HMI, sonst führt es einen Testbefehl aus und gibt danach die
+  fünf Sensorwerte aus.
+- `tests/FakeHmi.java`: Test-HMI, siehe Abschnitt 6.
+- Getestet am 04.12. über VPN: `status`, `reset`, `open`, `close`, dazu Paket 3 mit curl. Paket 4
+  ist nur gegen eine nachgebaute Simulation und die Test-HMI getestet.
 - Weitere Dateien: `AGENTS.md`, `ROADMAP.md`, `README.md`, `Makefile`, `.gitignore`, `.vscode/`,
   `docs/`, `lib/`, `notes/`, dieses Dokument.
 
 ## 9. Wie es weitergeht
 
-Arbeitsplan: `ROADMAP.md`. Paket 1 und 2 sind fertig und getestet. Paket 3 ist geschrieben und
-muss noch an der echten SPS getestet werden. Danach:
+Arbeitsplan: `ROADMAP.md`. Paket 1 bis 3 sind fertig und an der echten SPS getestet. Paket 4 ist
+geschrieben und muss noch mit VPN und Test-HMI getestet werden. Danach:
 
-- **Paket 4:** HTTP-Client, meldet Änderungen an die HMI, HMI-Adresse als Startargument
 - **Zum Schluss:** gemeinsamer Test mit der HMI auf zwei Rechnern, Abgabe
 
 Zeitplan: Sa 05.12. Paket 3 prüfen und testen (Ahmad), So 06.12. Paket 4, Mo 07.12. JAR bauen und

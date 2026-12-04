@@ -11,7 +11,8 @@ public class main {
         controller.ConnectToElevator();
         System.out.println("Connected Successfully");
 
-        // server: start the HTTP server for the HMI (package 3)
+        // server [hmi-host]: normal operation with the HMI (packages 3 and 4).
+        // hmi-host is the computer the HMI runs on, default localhost.
         // Test commands to try the control without the HMI:
         // open, close, reset or status (status is the default)
         String command = "status";
@@ -20,10 +21,19 @@ public class main {
         }
 
         if (command.equals("server")) {
+            String hmiHost = "localhost";
+            if (args.length > 1) {
+                hmiHost = args[1];
+            }
+
             PrintStatus(controller);
             HttpApi api = new HttpApi(controller);
             api.Start();
-            // main ends here, but the HTTP server keeps the program running
+
+            System.out.println("sending sensor changes to " + hmiHost + ":" + HmiClient.HMI_PORT);
+            HmiClient hmi = new HmiClient(hmiHost);
+            SensorMonitor monitor = new SensorMonitor(controller, hmi);
+            monitor.Run(); // runs until the program is stopped with Ctrl+C
             return;
         }
 
@@ -35,7 +45,7 @@ public class main {
             controller.ResetSimulation();
         } else if (!command.equals("status")) {
             System.err.println("unknown command: " + command);
-            System.err.println("use: server, open, close, reset or status");
+            System.err.println("use: server [hmi-host], open, close, reset or status");
         }
 
         PrintStatus(controller);
